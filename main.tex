@@ -1,0 +1,29 @@
+%! TeX program = lualatex
+% \DocumentMetadata{ % use TeX Live 2025 or above
+%     lang=en,
+%     tagging=off, % tagging=draft for speeding up the compile
+%     tagging-setup={math/setup={mathml-SE,mathml-AF}},
+%     pdfstandard=uA-2,
+%     pdfstandard=a-4f
+% }
+\documentclass[12pt]{article}
+
+\usepackage[lang=en]{mystyle}
+
+\title{Title}
+\subtitle{this is a subtitle}
+\author{Author}
+\institution{Your Institution}
+\date{} % if you don't want to show the date, use "\date{}". DO NOT comment it!
+
+
+\addbibresource{references.bib}
+
+\begin{document}
+\TitleBlock
+\tableofcontents
+
+\section{First Section}
+
+\printbibliography
+\end{document}
