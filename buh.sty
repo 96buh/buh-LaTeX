@@ -75,7 +75,13 @@
 % links, citations and quotes
 \RequirePackage{hyperref}
 \RequirePackage{zref-clever} % use \zcref{} instead of \ref{},\autoref{}
-\RequirePackage[backend=biber, style=ieee]{biblatex}
+\RequirePackage[
+    backend=biber,
+    style=authoryear,
+    maxcitenames=2,
+    mincitenames=1,
+    maxbibnames=99,
+]{biblatex}
 \RequirePackage{csquotes}
 
 \RequirePackage{luatexja-fontspec}

@@ -38,7 +38,7 @@ PDF 輸出至 `temp/main.pdf`。`latexmk` 會在需要時執行 Biber；手動�
 - 一般筆記框：`note`。
 - 程式碼：`\begin{code}{python}` … `\end{code}`。
 - 公式引用使用 `\eqref{eq:label}`；圖、表與定理可用 `\zcref{...}`。
-- 參考文獻放在 `references.bib`，預設使用 IEEE 樣式。
+- 參考文獻放在 `references.bib`，預設使用作者－年份格式；文中使用 `\textcite{key}`（敘述式）或 `\parencite{key}`（括號式），超過兩位作者時引用縮寫為 *et al.*。
 
 ```latex
 \begin{thm}{定理名稱}{sample}

@@ -3,22 +3,62 @@
 
 \usepackage[lang=en]{buh}
 
-\title{Note Title}
-\author{Author Name}
-\date{\today}
+\title{Buh Template Showcase}
+\subtitle{A compact note and report example}
+\author{Author Name \quad Student ID}
+\institution{Course Name}
+\date{Fall 2026}
+
+% Blank arguments use the defaults (title / current section).
+\setheader{}{}
+% \setheader{Course Name}{Fall 2026} % customize both sides
+% \setheader{}{Fall 2026}           % customize only the right side
+
+\addbibresource{references.bib}
 
 \begin{document}
 \TitleBlock
 
-\section{First Section}
-Write your notes or report here. Inline mathematics works as expected,
-for example $a^2+b^2=c^2$. A displayed equation can be numbered and referenced
-with \verb|\eqref|:
+\section{Notes and Results}
+Serif body text is complemented by \textsf{sans-serif labels} and
+\texttt{inline code}; Chinese and English text can also mix naturally: 中文排版範例。
+A model can be defined as follows:
+
+\begin{definition}{Prediction}{prediction}
+    The model maps an input $x$ to an output $\hat{y}=f_\theta(x)$.
+\end{definition}
+
+\begin{code}{python}
+prediction = model(image)
+score = 0.95
+\end{code}
+
+\begin{note}
+    Keep assumptions and reminders near the result they explain.
+\end{note}
+
+Equation \eqref{eq:loss} shows a numbered formula:
 \begin{equation}
-    E = mc^2
-    \label{eq:energy}
+    \mathcal{L}(\theta) = \frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2.
+    \label{eq:loss}
 \end{equation}
 
-See Equation \eqref{eq:energy} for a numbered equation example.
+Use \textcite{resnet} in a sentence or cite it parenthetically
+\parencite{resnet}; works with several authors are shortened to \emph{et al.}
+\cite{resnet}
+
+\begin{table}[h]
+    \centering
+    \caption{Example summary}
+    \begin{tabular}{@{}lc@{}}
+        \toprule
+        Measure  & Value \\
+        \midrule
+        Accuracy & 0.95  \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\printbibliography
 
 \end{document}
