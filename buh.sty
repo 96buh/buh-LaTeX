@@ -6,7 +6,7 @@
 
 \ExplSyntaxOn
 % ===== Define Variables =====
-\tl_new:N \l__buh_lang_tl % language option
+\tl_new:N \l__buh_language_tl % selected language
 
 \tl_new:N \g__buh_title_tl
 \tl_new:N \g__buh_author_tl
@@ -20,8 +20,8 @@
 \keys_define:nn { buh }
 {
     lang .choice:,
-    lang / zh .code:n = { \tl_set:Nn \l__buh_lang_tl { zh } },
-    lang / en .code:n = { \tl_set:Nn \l__buh_lang_tl { en } },
+    lang / zh-TW .code:n = { \tl_set:Nn \l__buh_language_tl { zh-TW } },
+    lang / en .code:n = { \tl_set:Nn \l__buh_language_tl { en } },
     lang .initial:n = en,
 }
 
@@ -91,6 +91,7 @@
 }
 
 % =========Colors=========
+\definecolor{buh-text}{HTML}{222222}
 \definecolor{buh-primary}{HTML}{8DA101}         % #8DA101
 \definecolor{buh-secondary}{HTML}{35A77C}       % #35A77C
 \definecolor{buh-info}{HTML}{3A94C5}            % #3A94C5
@@ -108,6 +109,8 @@
 \colorlet{buh-remarkcolor}{buh-grey1}
 \colorlet{buh-notecolor}{buh-accent}
 
+\AtBeginDocument{\color{buh-text}}
+
 % header/footer configurations
 % Title            Section
 % ------------------------
@@ -122,15 +125,15 @@
 \NewDocumentCommand{\setheader}{m m}
 {
     \fancyhead[L]{\small\textsf{
-        \tl_if_blank:nTF {#1}
-        { \tl_use:N \g__buh_title_tl }
-        {#1}
-    }}
+            \tl_if_blank:nTF {#1}
+            { \tl_use:N \g__buh_title_tl }
+            {#1}
+        }}
     \fancyhead[R]{\small\textsf{
-        \tl_if_blank:nTF {#2}
-        { \nouppercase{\rightmark} }
-        {#2}
-    }}
+            \tl_if_blank:nTF {#2}
+            { \nouppercase{\rightmark} }
+            {#2}
+        }}
 }
 \setheader{}{}
 \renewcommand{\sectionmark}[1]{\markright{#1}}
@@ -150,27 +153,16 @@
     urlcolor=buh-accent,
 }
 
-\zcRefTypeSetup{equation}{ % 把zcref的equation去除，只留編號
-    Name-sg=,
-    name-sg=,
-    Name-pl=,
-    name-pl=,
-    Name-sg-ab=,
-    name-sg-ab=,
-    Name-pl-ab=,
-    name-pl-ab=
-}
-
 % =====Language and Font Settings=====
 % 只改變圖/表/...顯示的語言
 \RequirePackage{libertinus-otf}
 \setmathfont{STIX Two Math}[range=\mathcal]
 \setmonofont[Scale=MatchLowercase]{JetBrains Mono} % Match body-text lowercase height
-\setmainjfont[Path=./fonts/,FontIndex=1,AutoFakeBold=1.5]{BiauKai.ttc} % TC face with synthetic bold
+\setmainjfont[Path=./fonts/,FontIndex=1,AutoFakeBold=1.5,AutoFakeSlant=0.2]{BiauKai.ttc} % TC face with synthetic bold and slant
 
 \ExplSyntaxOn
 % Use the displayed names directly for both headings and cross-references.
-\tl_if_eq:NnTF \l__buh_lang_tl { zh }
+\tl_if_eq:NnTF \l__buh_language_tl { zh-TW }
 {
     \renewcommand{\figurename}{圖}
     \renewcommand{\tablename}{表}
@@ -278,10 +270,14 @@
 \NewTCBListing{code}{ O{} m }{%
     listing engine=minted,
     minted language=#2,
-    minted style=vs,
-    minted options={breaklines,numbersep=3mm,fontsize=\small},
-    colback=black!2,
-    colframe=buh-primary,
+    minted style=xcode,
+    minted options={breaklines,fontsize=\small},
+    enhanced jigsaw,
+    breakable,
+    arc=0mm,
+    boxrule=0.6pt,
+    colback=buh-backgroundcolor!10,
+    colframe=buh-grey1,
     listing only,
     #1
 }

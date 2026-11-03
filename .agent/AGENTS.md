@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This repository is a LuaLaTeX note template. `main.tex` is the document entry point and should stay focused on document content and high-level structure. `buh.sty` contains shared package imports, colors, theorem boxes, fonts, and language options such as `\usepackage[lang=en]{buh}` or `lang=zh`. `references.bib` stores BibLaTeX references. Local font assets live in `fonts/`, currently including `fonts/BiauKai.ttc`. Build intermediates are written under `temp/`; generated files such as logs, aux files, and SyncTeX output should not be committed.
+This repository is a LuaLaTeX note template. `main.tex` is the document entry point and should stay focused on document content and high-level structure. `buh.sty` contains shared package imports, colors, theorem boxes, fonts, and language options such as `\usepackage[lang=en]{buh}` or `\usepackage[lang=zh-TW]{buh}`. `references.bib` stores BibLaTeX references. Local font assets live in `fonts/`, currently including `fonts/BiauKai.ttc`. Build intermediates are written under `temp/`; generated files such as logs, aux files, and SyncTeX output should not be committed.
 
 ## Build, Test, and Development Commands
 

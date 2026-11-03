@@ -1,35 +1,24 @@
 %! TeX program = lualatex
-% \DocumentMetadata{ % use TeX Live 2025 or above
-%     lang=en,
-%     tagging=off, % tagging=draft for speeding up the compile
-%     tagging-setup={math/setup={mathml-SE,mathml-AF}},
-%     pdfstandard=uA-2,
-%     pdfstandard=a-4f
-% }
 \documentclass[12pt]{article}
 
 \usepackage[lang=en]{buh}
 
-\title{Title}
-\subtitle{this is a subtitle}
-\author{Author} % e.g. \author{Name \quad Student ID}
-\institution{ }
-\date{} % if you don't want to show the date, use "\date{}". DO NOT comment it!
-
-% Header overrides: blank arguments use the defaults (title / current section).
-\setheader{}{}
-% \setheader{Course Name}{Fall 2026} % customize both sides
-% \setheader{}{Fall 2026}           % customize only the right side
-
-\addbibresource{references.bib}
+\title{Note Title}
+\author{Author Name}
+\date{\today}
 
 \begin{document}
 \TitleBlock
-\tableofcontents
 
 \section{First Section}
-\pagebreak
-\section{second Section}
+Write your notes or report here. Inline mathematics works as expected,
+for example $a^2+b^2=c^2$. A displayed equation can be numbered and referenced
+with \verb|\eqref|:
+\begin{equation}
+    E = mc^2
+    \label{eq:energy}
+\end{equation}
 
-\printbibliography
+See Equation \eqref{eq:energy} for a numbered equation example.
+
 \end{document}

@@ -16,7 +16,7 @@ PDF 輸出至 `temp/main.pdf`。`latexmk` 會在需要時執行 Biber；手動�
 
 ## 文件與頁首
 
-在 `main.tex` 填寫內容，語言標籤可選 `\usepackage[lang=en]{buh}` 或 `lang=zh`。
+在 `main.tex` 填寫內容，語言標籤可選 `\usepackage[lang=en]{buh}` 或 `\usepackage[lang=zh-TW]{buh}`。`zh-TW` 表示繁體中文。
 
 ```latex
 \title{課程筆記}
