@@ -8,14 +8,18 @@
 % }
 \documentclass[12pt]{article}
 
-\usepackage[lang=en]{mystyle}
+\usepackage[lang=en]{buh}
 
 \title{Title}
 \subtitle{this is a subtitle}
-\author{Author}
-\institution{Your Institution}
+\author{Author} % e.g. \author{Name \quad Student ID}
+\institution{ }
 \date{} % if you don't want to show the date, use "\date{}". DO NOT comment it!
 
+% Header overrides: blank arguments use the defaults (title / current section).
+\setheader{}{}
+% \setheader{Course Name}{Fall 2026} % customize both sides
+% \setheader{}{Fall 2026}           % customize only the right side
 
 \addbibresource{references.bib}
 
@@ -24,6 +28,8 @@
 \tableofcontents
 
 \section{First Section}
+\pagebreak
+\section{second Section}
 
 \printbibliography
 \end{document}

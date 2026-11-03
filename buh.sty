@@ -1,0 +1,331 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{buh}[2026/11/02 buh note and report style]
+
+\RequirePackage{expl3}
+\RequirePackage{l3keys2e}
+
+\ExplSyntaxOn
+% ===== Define Variables =====
+\tl_new:N \l__buh_lang_tl % language option
+
+\tl_new:N \g__buh_title_tl
+\tl_new:N \g__buh_author_tl
+\tl_new:N \g__buh_date_tl
+\tl_new:N \g__buh_subtitle_tl
+\tl_new:N \g__buh_institution_tl
+\seq_new:N \l__buh_title_meta_seq
+\tl_gset:Nn \g__buh_date_tl { \today }
+
+% ===== Options =====
+\keys_define:nn { buh }
+{
+    lang .choice:,
+    lang / zh .code:n = { \tl_set:Nn \l__buh_lang_tl { zh } },
+    lang / en .code:n = { \tl_set:Nn \l__buh_lang_tl { en } },
+    lang .initial:n = en,
+}
+
+\ProcessKeysOptions{buh} % load package(buh) options
+
+% set \title, \author, \date, \institution, \subtitle to the corresponding token list
+\RenewDocumentCommand{\title}{m}{
+    \tl_gset:Nn \g__buh_title_tl { #1 }
+}
+
+\RenewDocumentCommand{\author}{m}{
+    \tl_gset:Nn \g__buh_author_tl { #1 }
+}
+
+\RenewDocumentCommand{\date}{m}{
+    \tl_gset:Nn \g__buh_date_tl { #1 }
+}
+
+\NewDocumentCommand{\subtitle}{m}{
+    \tl_gset:Nn \g__buh_subtitle_tl { #1 }
+}
+
+\NewDocumentCommand{\institution}{m}{
+    \tl_gset:Nn \g__buh_institution_tl { #1 }
+}
+\ExplSyntaxOff
+
+% =====Load Packages=====
+\RequirePackage{geometry}
+\RequirePackage[final]{microtype}
+\RequirePackage{fancyhdr}
+\RequirePackage[table, dvipsnames]{xcolor}
+
+\RequirePackage{amsmath}
+\RequirePackage{unicode-math}
+\RequirePackage{amsthm}
+\RequirePackage{mathrsfs} % script math font, use \mathscr{}
+
+% floats
+\RequirePackage{graphicx}
+\RequirePackage{flafter} % Keep floats after their position in the source.
+\RequirePackage{booktabs}
+\RequirePackage{array}
+\RequirePackage{subcaption}
+
+% draw
+\RequirePackage{tikz}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{minted, theorems, breakable, skins}
+
+% links, citations and quotes
+\RequirePackage{hyperref}
+\RequirePackage{zref-clever} % use \zcref{} instead of \ref{},\autoref{}
+\RequirePackage[backend=biber, style=ieee]{biblatex}
+\RequirePackage{csquotes}
+
+\RequirePackage{luatexja-fontspec}
+\RequirePackage{enumitem}
+
+% =====Common Settings=====
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\geometry{
+    a4paper,
+    margin=1in,
+}
+
+% =========Colors=========
+\definecolor{buh-primary}{HTML}{8DA101}         % #8DA101
+\definecolor{buh-secondary}{HTML}{35A77C}       % #35A77C
+\definecolor{buh-info}{HTML}{3A94C5}            % #3A94C5
+\definecolor{buh-warning}{HTML}{DFA000}         % #DFA000
+\definecolor{buh-error}{HTML}{F85552}           % #F85552
+\definecolor{buh-accent}{HTML}{DF69BA}          % #DF69BA
+\definecolor{buh-grey0}{HTML}{A6B0A0}           % #A6B0A0
+\definecolor{buh-grey1}{HTML}{939F91}           % #939F91
+
+\colorlet{buh-backgroundcolor}{buh-grey0} % change buh-info/buh-error/... to the color you like
+\colorlet{buh-theoremcolor}{buh-info}
+\colorlet{buh-definitioncolor}{buh-error}
+\colorlet{buh-lemmacolor}{buh-warning}
+\colorlet{buh-examplecolor}{buh-secondary}
+\colorlet{buh-remarkcolor}{buh-grey1}
+\colorlet{buh-notecolor}{buh-accent}
+
+% header/footer configurations
+% Title            Section
+% ------------------------
+%        content
+%          ...
+%      page number
+\ExplSyntaxOn
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\small\thepage} % page number
+% A blank argument restores that side's default; values are used at page output.
+\NewDocumentCommand{\setheader}{m m}
+{
+    \fancyhead[L]{\small\textsf{
+        \tl_if_blank:nTF {#1}
+        { \tl_use:N \g__buh_title_tl }
+        {#1}
+    }}
+    \fancyhead[R]{\small\textsf{
+        \tl_if_blank:nTF {#2}
+        { \nouppercase{\rightmark} }
+        {#2}
+    }}
+}
+\setheader{}{}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+\fancypagestyle{buh-titleblock}{ % style applied when use \TitleBlock, only show the page number when use title block
+    \fancyhf{}
+    \fancyfoot[C]{\small\thepage}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0pt}
+}
+\setlength{\headheight}{14pt}
+\ExplSyntaxOff
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=buh-info,
+    citecolor=buh-info,
+    urlcolor=buh-accent,
+}
+
+\zcRefTypeSetup{equation}{ % 把zcref的equation去除，只留編號
+    Name-sg=,
+    name-sg=,
+    Name-pl=,
+    name-pl=,
+    Name-sg-ab=,
+    name-sg-ab=,
+    Name-pl-ab=,
+    name-pl-ab=
+}
+
+% =====Language and Font Settings=====
+% 只改變圖/表/...顯示的語言
+\RequirePackage{libertinus-otf}
+\setmathfont{STIX Two Math}[range=\mathcal]
+\setmonofont[Scale=MatchLowercase]{JetBrains Mono} % Match body-text lowercase height
+\setmainjfont[Path=./fonts/,FontIndex=1,AutoFakeBold=1.5]{BiauKai.ttc} % TC face with synthetic bold
+
+\ExplSyntaxOn
+% Use the displayed names directly for both headings and cross-references.
+\tl_if_eq:NnTF \l__buh_lang_tl { zh }
+{
+    \renewcommand{\figurename}{圖}
+    \renewcommand{\tablename}{表}
+    \renewcommand{\contentsname}{目錄}
+    \renewcommand{\listfigurename}{圖目錄}
+    \renewcommand{\listtablename}{表目錄}
+    \newcommand{\buhtheoremname}{定理}
+    \newcommand{\buhdefinitionname}{定義}
+    \newcommand{\buhlemmaname}{引理}
+    \newcommand{\buhexamplename}{範例}
+    \newcommand{\buhremarkname}{註記}
+    \newcommand{\buhnotename}{筆記}
+}
+{
+    \renewcommand{\figurename}{Figure}
+    \renewcommand{\tablename}{Table}
+    \renewcommand{\contentsname}{Contents}
+    \renewcommand{\listfigurename}{List~of~Figures}
+    \renewcommand{\listtablename}{List~of~Tables}
+    \newcommand{\buhtheoremname}{Theorem}
+    \newcommand{\buhdefinitionname}{Definition}
+    \newcommand{\buhlemmaname}{Lemma}
+    \newcommand{\buhexamplename}{Example}
+    \newcommand{\buhremarkname}{Remark}
+    \newcommand{\buhnotename}{Note}
+}
+
+\cs_new_protected:Npn \__buh_setup_zcref:nn #1#2 % helper function設定zcref
+{
+    \zcRefTypeSetup{#1}{
+        Name-sg={#2},
+        name-sg={#2},
+        Name-pl={#2},
+        name-pl={#2}
+    }
+}
+
+\__buh_setup_zcref:nn { figure } { \figurename }
+\__buh_setup_zcref:nn { table }  { \tablename }
+\__buh_setup_zcref:nn { thm }    { \buhtheoremname }
+\__buh_setup_zcref:nn { def }    { \buhdefinitionname }
+\__buh_setup_zcref:nn { lemma }  { \buhlemmaname }
+\__buh_setup_zcref:nn { ex }     { \buhexamplename }
+\__buh_setup_zcref:nn { remark } { \buhremarkname }
+\ExplSyntaxOff
+
+% =====Custom stuff=====
+\tcbset{
+    % Define the base style for tcolorboxes
+    % 只有定義基礎功能，還需要設定coltitle, colbacktitle, colback顏色,
+    % 還有label type(如果是使用theorem library)
+    buh/base/.style={ enhanced, frame hidden, boxrule=0pt, arc=0mm,
+            fonttitle=\bfseries, detach title, before upper={\tcbtitle\par\smallskip},
+            breakable,
+            separator sign dash,
+            coltitle=black,
+            colbacktitle=buh-backgroundcolor!10,
+            colback=buh-backgroundcolor!10,
+        }
+}
+
+% =====Theorem Environment=====
+\NewTcbTheorem[auto counter,number within=section]{thm}{\buhtheoremname}{%
+    buh/base,
+    label type=thm,
+    borderline west={2.5pt}{0pt}{buh-theoremcolor},
+}{thm}
+
+% =====Definition Environment=====
+\NewTcbTheorem[auto counter,number within=section]{definition}{\buhdefinitionname}{%
+    buh/base,
+    label type=def,
+    borderline west={2.5pt}{0pt}{buh-definitioncolor},
+}{def}
+
+% =====Lemma Environment=====
+\NewTcbTheorem[auto counter,number within=section]{lemma}{\buhlemmaname}{%
+    buh/base,
+    label type=lemma,
+    borderline west={2.5pt}{0pt}{buh-lemmacolor},
+}{lemma}
+
+% =====Example Environment=====
+\NewTcbTheorem[auto counter,number within=section]{ex}{\buhexamplename}{%
+    buh/base,
+    label type=ex,
+    borderline west={2.5pt}{0pt}{buh-examplecolor},
+}{ex}
+
+% =====Remark Environment=====
+\NewTcbTheorem[auto counter,number within=section]{remark}{\buhremarkname}{%
+    buh/base,
+    label type=remark,
+    borderline west={2.5pt}{0pt}{buh-remarkcolor},
+}{remark}
+
+% =====Note Environment(no reference to note)=====
+\newtcolorbox{note}{%
+    buh/base,
+    title=\buhnotename,
+    borderline west={2.5pt}{0pt}{buh-notecolor}
+}
+
+% ====Code(minted) Environment=====
+\NewTCBListing{code}{ O{} m }{%
+    listing engine=minted,
+    minted language=#2,
+    minted style=vs,
+    minted options={breaklines,numbersep=3mm,fontsize=\small},
+    colback=black!2,
+    colframe=buh-primary,
+    listing only,
+    #1
+}
+
+% =====Custom Title Block=====
+\ExplSyntaxOn
+\NewDocumentCommand{\TitleBlock}{}
+{
+    \seq_clear:N \l__buh_title_meta_seq
+    \tl_if_blank:VF \g__buh_author_tl
+    {
+        \seq_put_right:NV \l__buh_title_meta_seq \g__buh_author_tl
+    }
+    \tl_if_blank:VF \g__buh_institution_tl
+    {
+        \seq_put_right:NV \l__buh_title_meta_seq \g__buh_institution_tl
+    }
+    \tl_if_blank:VF \g__buh_date_tl
+    {
+        \seq_put_right:NV \l__buh_title_meta_seq \g__buh_date_tl
+    }
+    \thispagestyle{buh-titleblock} % title block只顯示頁碼，不顯示header
+    \begin{center}
+        {\color{black}\rule{\textwidth}{1.2pt}\par}
+        \vspace{0.5em}
+        \tl_if_blank:VF \g__buh_title_tl
+        {
+            {\Large\textsf{\textbf{\color{black} \tl_use:N \g__buh_title_tl}}\par}
+        }
+        \tl_if_blank:VF \g__buh_subtitle_tl
+        {
+            \vspace{0.25em}
+            {\normalsize\textsf{\color{buh-grey1} \tl_use:N \g__buh_subtitle_tl}\par}
+        }
+        \seq_if_empty:NF \l__buh_title_meta_seq
+        {
+            \vspace{0.55em}
+            {
+                \small\textsf{\color{black}
+                    \seq_use:Nn \l__buh_title_meta_seq { \quad\textbar\quad }
+                }\par
+            }
+        }
+        {\color{black}\rule{\textwidth}{1.2pt}\par}
+    \end{center}
+}
+\ExplSyntaxOff

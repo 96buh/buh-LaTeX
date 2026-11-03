@@ -69,7 +69,6 @@ verbatimEnvironments:
   lstlisting: 1
   minted: 1
   code: 1
-  shell: 1
 
 # verbatim commands such as \verb! body !, \lstinline$something else$
 verbatimCommands:
