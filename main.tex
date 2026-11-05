@@ -1,64 +1,81 @@
 %! TeX program = lualatex
 \documentclass[12pt]{article}
-
-\usepackage[lang=en]{buh}
+\usepackage[lang=en]{buh} % lang=en, zh-TW
 
 \title{Buh Template Showcase}
-\subtitle{A compact note and report example}
+\subtitle{Notes, examples, and results}
 \author{Author Name \quad Student ID}
 \institution{Course Name}
-\date{Fall 2026}
+\date{\today}
+\titlelogo{} % optional: \titlelogo{figures/logo.pdf}
 
 % Blank arguments use the defaults (title / current section).
 \setheader{}{}
-% \setheader{Course Name}{Fall 2026} % customize both sides
-% \setheader{}{Fall 2026}           % customize only the right side
+% \setheader{Course Name}{Fall 2026}
+% \setheader{}{\today}
 
 \addbibresource{references.bib}
 
 \begin{document}
 \TitleBlock
 
-\section{Notes and Results}
-Serif body text is complemented by \textsf{sans-serif labels} and
-\texttt{inline code}; Chinese and English text can also mix naturally: 中文排版範例。
-A model can be defined as follows:
+\section{A Small Experiment}
+Serif text, \textsf{sans-serif labels}, and \texttt{inline code} work together
+for concise notes. 中文也可以和 English 混排。
 
-\begin{definition}{Prediction}{prediction}
-    The model maps an input $x$ to an output $\hat{y}=f_\theta(x)$.
+\begin{definition}{Prediction error}{error}
+    For a target $y$ and prediction $\hat{y}$, the error is $e=y-\hat{y}$.
 \end{definition}
 
-\begin{code}{python}
-prediction = model(image)
-score = 0.95
-\end{code}
-
-\begin{note}
-    Keep assumptions and reminders near the result they explain.
-\end{note}
-
-Equation \eqref{eq:loss} shows a numbered formula:
+Using \zcref{def:error}, the mean squared error is
 \begin{equation}
-    \mathcal{L}(\theta) = \frac{1}{n}\sum_{i=1}^{n}(y_i-\hat{y}_i)^2.
+    \mathcal{L}=\frac{1}{n}\sum_{i=1}^{n}e_i^2.
     \label{eq:loss}
 \end{equation}
+\zcref{fig:comparison} illustrates two predictions; compare
+\zcref{fig:baseline,fig:improved} and the values in \zcref{tab:results}.
 
-Use \textcite{resnet} in a sentence or cite it parenthetically
-\parencite{resnet}; works with several authors are shortened to \emph{et al.}
-\cite{resnet}
-
-\begin{table}[h]
+\begin{figure}[ht]
     \centering
-    \caption{Example summary}
-    \begin{tabular}{@{}lc@{}}
+    \begin{subfigure}{0.42\linewidth}
+        \centering
+        \begin{tikzpicture}[x=0.65cm,y=0.4cm]
+            \draw[->] (0,0) -- (4.2,0);
+            \draw[->] (0,0) -- (0,2.7);
+            \draw[thick,buh-info] plot coordinates {(0,0.4) (1,1.5) (2,1.1) (3,2.2) (4,1.8)};
+        \end{tikzpicture}
+        \caption{Baseline}\label{fig:baseline}
+    \end{subfigure}
+    \begin{subfigure}{0.42\linewidth}
+        \centering
+        \begin{tikzpicture}[x=0.65cm,y=0.4cm]
+            \draw[->] (0,0) -- (4.2,0);
+            \draw[->] (0,0) -- (0,2.7);
+            \draw[thick,buh-secondary] plot coordinates {(0,0.4) (1,0.8) (2,1.2) (3,1.6) (4,2)};
+        \end{tikzpicture}
+        \caption{Improved}\label{fig:improved}
+    \end{subfigure}
+    \caption{Illustrative predictions.}\label{fig:comparison}
+\end{figure}
+
+\begin{table}[ht]
+    \centering
+    \caption{Illustrative errors from \eqref{eq:loss}; lower is better.}
+    \label{tab:results}
+    \begin{tabular}{@{}lcc@{}}
         \toprule
-        Measure  & Value \\
+        Metric & Baseline & Improved \\
         \midrule
-        Accuracy & 0.95  \\
+        Mean squared error & 0.12 & \textbf{0.04} \\
         \bottomrule
     \end{tabular}
 \end{table}
 
-\printbibliography
+\begin{code}{python}
+loss = sum(e ** 2 for e in errors) / len(errors)
+\end{code}
 
+For a narrative citation, use \textcite{resnet}; for a parenthetical citation,
+use \parencite{resnet}.
+\printbibliography
 \end{document}

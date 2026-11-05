@@ -13,6 +13,7 @@
 \tl_new:N \g__buh_date_tl
 \tl_new:N \g__buh_subtitle_tl
 \tl_new:N \g__buh_institution_tl
+\tl_new:N \g__buh_title_logo_tl
 \seq_new:N \l__buh_title_meta_seq
 \tl_gset:Nn \g__buh_date_tl { \today }
 
@@ -47,6 +48,9 @@
 \NewDocumentCommand{\institution}{m}{
     \tl_gset:Nn \g__buh_institution_tl { #1 }
 }
+\NewDocumentCommand{\titlelogo}{m}{
+    \tl_gset:Nn \g__buh_title_logo_tl { #1 }
+}
 \ExplSyntaxOff
 
 % =====Load Packages=====
@@ -66,6 +70,10 @@
 \RequirePackage{booktabs}
 \RequirePackage{array}
 \RequirePackage{subcaption}
+\captionsetup[subfigure]{labelformat=simple}
+\DeclareCaptionLabelSeparator{buh-bar}{\space\textbar\space}
+\captionsetup[figure]{labelsep=buh-bar}
+\captionsetup[table]{labelsep=buh-bar}
 
 % draw
 \RequirePackage{tikz}
@@ -82,6 +90,7 @@
     mincitenames=1,
     maxbibnames=99,
 ]{biblatex}
+\DeclareNameWrapperFormat{labelname}{\bibhyperref{#1}}
 \RequirePackage{csquotes}
 
 \RequirePackage{luatexja-fontspec}
@@ -160,7 +169,7 @@
 }
 
 % =====Language and Font Settings=====
-% 只改變圖/表/...顯示的語言
+% Fonts, localized labels, and date format
 \RequirePackage{libertinus-otf}
 \setmathfont{STIX Two Math}[range=\mathcal]
 \setmonofont[Scale=MatchLowercase]{JetBrains Mono} % Match body-text lowercase height
@@ -168,8 +177,15 @@
 
 \ExplSyntaxOn
 % Use the displayed names directly for both headings and cross-references.
+\cs_set:Npn \thesubfigure { (\int_to_alph:n { \value{subfigure} }) }
 \tl_if_eq:NnTF \l__buh_language_tl { zh-TW }
 {
+    \RenewDocumentCommand{\today}{}
+    {
+        \int_use:N \c_sys_year_int 年
+        \int_use:N \c_sys_month_int 月
+        \int_use:N \c_sys_day_int 日
+    }
     \renewcommand{\figurename}{圖}
     \renewcommand{\tablename}{表}
     \renewcommand{\contentsname}{目錄}
@@ -196,7 +212,7 @@
     \newcommand{\buhnotename}{Note}
 }
 
-\cs_new_protected:Npn \__buh_setup_zcref:nn #1#2 % helper function設定zcref
+\cs_new_protected:Npn \__buh_setup_zcref:nnn #1#2#3
 {
     \zcRefTypeSetup{#1}{
         Name-sg={#2},
@@ -204,15 +220,19 @@
         Name-pl={#2},
         name-pl={#2}
     }
+    \tl_if_eq:NnT \l__buh_language_tl { en }
+    {
+        \zcRefTypeSetup{#1}{Name-pl={#3}, name-pl={#3}}
+    }
 }
 
-\__buh_setup_zcref:nn { figure } { \figurename }
-\__buh_setup_zcref:nn { table }  { \tablename }
-\__buh_setup_zcref:nn { thm }    { \buhtheoremname }
-\__buh_setup_zcref:nn { def }    { \buhdefinitionname }
-\__buh_setup_zcref:nn { lemma }  { \buhlemmaname }
-\__buh_setup_zcref:nn { ex }     { \buhexamplename }
-\__buh_setup_zcref:nn { remark } { \buhremarkname }
+\__buh_setup_zcref:nnn { figure } { \figurename }       { Figures }
+\__buh_setup_zcref:nnn { table }  { \tablename }        { Tables }
+\__buh_setup_zcref:nnn { thm }    { \buhtheoremname }    { Theorems }
+\__buh_setup_zcref:nnn { def }    { \buhdefinitionname } { Definitions }
+\__buh_setup_zcref:nnn { lemma }  { \buhlemmaname }      { Lemmas }
+\__buh_setup_zcref:nnn { ex }     { \buhexamplename }    { Examples }
+\__buh_setup_zcref:nnn { remark } { \buhremarkname }     { Remarks }
 \ExplSyntaxOff
 
 % =====Custom stuff=====
@@ -225,6 +245,7 @@
             breakable,
             separator sign dash,
             coltitle=black,
+            colupper=buh-text,
             colbacktitle=buh-backgroundcolor!10,
             colback=buh-backgroundcolor!10,
         }
@@ -307,6 +328,15 @@
     }
     \thispagestyle{buh-titleblock} % title block只顯示頁碼，不顯示header
     \begin{center}
+        \tl_if_blank:VF \g__buh_title_logo_tl
+        {
+            \makebox[0pt][l]{
+                \raisebox{\dim_eval:n { 3mm + 1.2pt }}[0pt][0pt]{
+                    \includegraphics[width=30mm,height=12mm,keepaspectratio]
+                    {\tl_use:N \g__buh_title_logo_tl}
+                }
+            }%
+        }
         {\color{black}\rule{\textwidth}{1.2pt}\par}
         \vspace{0.5em}
         \tl_if_blank:VF \g__buh_title_tl
