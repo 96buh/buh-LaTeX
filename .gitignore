@@ -35,9 +35,9 @@ _minted*/
 /texmf-config/
 /texmf-var/
 
-# Agent working notes; keep the shared contributor guide
-/.agent/*
-!/.agent/AGENTS.md
+# Local agent instructions and working notes
+/AGENTS.md
+/.agent/
 
 # Editor, formatter, and OS files
 /.vscode/
