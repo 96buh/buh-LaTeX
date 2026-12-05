@@ -7,6 +7,7 @@
 \ExplSyntaxOn
 % ===== Define Variables =====
 \tl_new:N \l__buh_language_tl % selected language
+\tl_new:N \l__buh_cjk_font_tl % selected CJK font preset
 
 \tl_new:N \g__buh_title_tl
 \tl_new:N \g__buh_author_tl
@@ -24,6 +25,11 @@
     lang / zh-TW .code:n = { \tl_set:Nn \l__buh_language_tl { zh-TW } },
     lang / en .code:n = { \tl_set:Nn \l__buh_language_tl { en } },
     lang .initial:n = en,
+    cjkfont .choice:,
+    cjkfont / noto .code:n = { \tl_set:Nn \l__buh_cjk_font_tl { noto } },
+    cjkfont / noto-sans .code:n = { \tl_set:Nn \l__buh_cjk_font_tl { noto-sans } },
+    cjkfont / biaukai .code:n = { \tl_set:Nn \l__buh_cjk_font_tl { biaukai } },
+    cjkfont .initial:n = noto,
 }
 
 \ProcessKeysOptions{buh} % load package(buh) options
@@ -57,6 +63,7 @@
 \RequirePackage{geometry}
 \RequirePackage[final]{microtype}
 \RequirePackage{fancyhdr}
+\RequirePackage{titlesec}
 \RequirePackage[table, dvipsnames]{xcolor}
 
 \RequirePackage{amsmath}
@@ -70,10 +77,11 @@
 \RequirePackage{booktabs}
 \RequirePackage{array}
 \RequirePackage{subcaption}
-\captionsetup[subfigure]{labelformat=simple}
-\DeclareCaptionLabelSeparator{buh-bar}{\space\textbar\space}
-\captionsetup[figure]{labelsep=buh-bar}
-\captionsetup[table]{labelsep=buh-bar}
+\DeclareCaptionLabelSeparator{buh-bar}{\space\textcolor{buh-grey1}{\textbar}\space}
+\captionsetup{font=small, labelfont={sf,bf}}
+\captionsetup[figure]{labelsep=buh-bar, skip=8pt}
+\captionsetup[table]{labelsep=buh-bar, skip=6pt}
+\captionsetup[subfigure]{labelformat=simple, font=small, labelfont=sf}
 
 % draw
 \RequirePackage{tikz}
@@ -105,8 +113,14 @@
     margin=1in,
 }
 
+\linespread{1.12}
+\setlength{\parskip}{0.35em plus 0.1em minus 0.05em}
+
+\setlist{itemsep=0.2em, topsep=0.45em, parsep=0.15em}
+\setlist[description]{font=\sffamily\bfseries\color{buh-text}}
+
 % =========Colors=========
-\definecolor{buh-text}{HTML}{222222}
+\definecolor{buh-text}{HTML}{222222}            % #222222
 \definecolor{buh-primary}{HTML}{8DA101}         % #8DA101
 \definecolor{buh-secondary}{HTML}{35A77C}       % #35A77C
 \definecolor{buh-info}{HTML}{3A94C5}            % #3A94C5
@@ -116,7 +130,6 @@
 \definecolor{buh-grey0}{HTML}{A6B0A0}           % #A6B0A0
 \definecolor{buh-grey1}{HTML}{939F91}           % #939F91
 
-\colorlet{buh-backgroundcolor}{buh-grey0} % change buh-info/buh-error/... to the color you like
 \colorlet{buh-theoremcolor}{buh-info}
 \colorlet{buh-definitioncolor}{buh-error}
 \colorlet{buh-lemmacolor}{buh-warning}
@@ -125,6 +138,32 @@
 \colorlet{buh-notecolor}{buh-accent}
 
 \AtBeginDocument{\color{buh-text}}
+
+% =====Section Headings=====
+\titleformat{\section}
+{\large\sffamily\bfseries\color{buh-text}}
+{\thesection}
+{0.75em}
+{}
+\titleformat{\subsection}
+{\normalsize\sffamily\bfseries\color{buh-text}}
+{\thesubsection}
+{0.65em}
+{}
+\titleformat{\subsubsection}
+{\normalsize\sffamily\bfseries\color{buh-text}}
+{\thesubsubsection}
+{0.6em}
+{}
+\titleformat{\paragraph}[runin]
+{\normalsize\sffamily\bfseries\color{buh-text}}
+{}
+{0pt}
+{}
+\titlespacing*{\section}{0pt}{1.6em plus 0.4em minus 0.2em}{0.55em plus 0.1em}
+\titlespacing*{\subsection}{0pt}{1.2em plus 0.3em minus 0.15em}{0.4em plus 0.1em}
+\titlespacing*{\subsubsection}{0pt}{1em plus 0.2em minus 0.1em}{0.3em plus 0.1em}
+\titlespacing*{\paragraph}{0pt}{0.85em plus 0.2em minus 0.1em}{0.75em}
 
 % header/footer configurations
 % Title            Section
@@ -135,37 +174,39 @@
 \ExplSyntaxOn
 \pagestyle{fancy}
 \fancyhf{}
-\fancyfoot[C]{\small\thepage} % page number
+\fancyfoot[C]{\small\textsf{\color{buh-grey1!45!buh-text}\thepage}} % page number
+\renewcommand{\headrulewidth}{0.45pt}
+\renewcommand{\headrule}{{\color{buh-grey1}\hrule height \headrulewidth width \headwidth \vskip-\headrulewidth}}
 % A blank argument restores that side's default; values are used at page output.
 \NewDocumentCommand{\setheader}{m m}
 {
-    \fancyhead[L]{\small\textsf{
-            \tl_if_blank:nTF {#1}
-            { \tl_use:N \g__buh_title_tl }
-            {#1}
-        }}
-    \fancyhead[R]{\small\textsf{
-            \tl_if_blank:nTF {#2}
-            { \nouppercase{\rightmark} }
-            {#2}
-        }}
+    \fancyhead[L]{\small\textsf{\textcolor{buh-grey1!45!buh-text}{%
+                \tl_if_blank:nTF {#1}
+                { \tl_use:N \g__buh_title_tl }
+                {#1}%
+            }}}
+    \fancyhead[R]{\small\textsf{\textcolor{buh-grey1!45!buh-text}{%
+                \tl_if_blank:nTF {#2}
+                { \nouppercase{\rightmark} }
+                {#2}%
+            }}}
 }
 \setheader{}{}
 \renewcommand{\sectionmark}[1]{\markright{#1}}
 \fancypagestyle{buh-titleblock}{ % style applied when use \TitleBlock, only show the page number when use title block
     \fancyhf{}
-    \fancyfoot[C]{\small\thepage}
+    \fancyfoot[C]{\small\textsf{\color{buh-grey1!45!buh-text}\thepage}}
     \renewcommand{\headrulewidth}{0pt}
     \renewcommand{\footrulewidth}{0pt}
 }
-\setlength{\headheight}{14pt}
+\setlength{\headheight}{15pt}
 \ExplSyntaxOff
 
 \hypersetup{
     colorlinks=true,
-    linkcolor=buh-info,
-    citecolor=buh-info,
-    urlcolor=buh-accent,
+    linkcolor=buh-info!75!black,
+    citecolor=buh-info!75!black,
+    urlcolor=buh-accent!80!black,
 }
 
 % =====Language and Font Settings=====
@@ -173,9 +214,30 @@
 \RequirePackage{libertinus-otf}
 \setmathfont{STIX Two Math}[range=\mathcal]
 \setmonofont[Scale=MatchLowercase]{JetBrains Mono} % Match body-text lowercase height
-\setmainjfont[Path=./fonts/,FontIndex=1,AutoFakeBold=1.5,AutoFakeSlant=0.2]{BiauKai.ttc} % TC face with synthetic bold and slant
 
 \ExplSyntaxOn
+\str_case:Vn \l__buh_cjk_font_tl
+{
+    { noto }
+    {
+        \setmainjfont[Renderer=HarfBuzz,Scale=0.94,AutoFakeSlant=0.18]{Noto~Serif~CJK~TC}
+        \setsansjfont[Renderer=HarfBuzz,Scale=0.93,AutoFakeSlant=0.18]{Noto~Sans~CJK~TC}
+        \setmonojfont[Renderer=HarfBuzz,Scale=0.93,AutoFakeSlant=0.18]{Noto~Sans~CJK~TC}
+    }
+    { noto-sans }
+    {
+        \setmainjfont[Renderer=HarfBuzz,Scale=0.93,AutoFakeSlant=0.18]{Noto~Sans~CJK~TC}
+        \setsansjfont[Renderer=HarfBuzz,Scale=0.93,AutoFakeSlant=0.18]{Noto~Sans~CJK~TC}
+        \setmonojfont[Renderer=HarfBuzz,Scale=0.93,AutoFakeSlant=0.18]{Noto~Sans~CJK~TC}
+    }
+    { biaukai }
+    {
+        \setmainjfont[Path=./fonts/,FontIndex=1,AutoFakeBold=1.5,AutoFakeSlant=0.2]{BiauKai.ttc} % TC face with synthetic bold and slant
+        \setsansjfont[Path=./fonts/,FontIndex=1,AutoFakeBold=1.5,AutoFakeSlant=0.2]{BiauKai.ttc}
+        \setmonojfont[Path=./fonts/,FontIndex=1,AutoFakeBold=1.5,AutoFakeSlant=0.2]{BiauKai.ttc}
+    }
+}
+
 % Use the displayed names directly for both headings and cross-references.
 \cs_set:Npn \thesubfigure { (\int_to_alph:n { \value{subfigure} }) }
 \tl_if_eq:NnTF \l__buh_language_tl { zh-TW }
@@ -197,6 +259,15 @@
     \newcommand{\buhexamplename}{範例}
     \newcommand{\buhremarkname}{註記}
     \newcommand{\buhnotename}{筆記}
+    \zcLanguageSetup{english}{
+        pairsep  = {~與\nobreakspace},
+        listsep  = {、},
+        lastsep  = {~與\nobreakspace},
+        tpairsep = {~與\nobreakspace},
+        tlistsep = {、},
+        tlastsep = {與\nobreakspace},
+        rangesep = {~至\nobreakspace},
+    }
 }
 {
     \renewcommand{\figurename}{Figure}
@@ -238,76 +309,145 @@
 % =====Custom stuff=====
 \tcbset{
     % Define the base style for tcolorboxes
-    % 只有定義基礎功能，還需要設定coltitle, colbacktitle, colback顏色,
-    % 還有label type(如果是使用theorem library)
-    buh/base/.style={ enhanced, frame hidden, boxrule=0pt, arc=0mm,
-            fonttitle=\bfseries, detach title, before upper={\tcbtitle\par\smallskip},
+    buh/base/.style={ enhanced, frame hidden, boxrule=0pt, arc=0mm, left=8pt,
+            right=8pt, top=6pt, bottom=6pt, boxsep=2pt, before skip=10pt, after skip=10pt,
+            fonttitle=\sffamily\bfseries, detach title, before upper={\tcbtitle\par\vspace{3pt}},
             breakable,
             separator sign dash,
-            coltitle=black,
             colupper=buh-text,
-            colbacktitle=buh-backgroundcolor!10,
-            colback=buh-backgroundcolor!10,
-        }
+        },
+    buh/callout/.style={
+            buh/base,
+            borderline west={2.5pt}{0pt}{#1},
+            coltitle=#1!75!black,
+            colbacktitle=#1!7,
+            colback=#1!7,
+        },
 }
 
 % =====Theorem Environment=====
 \NewTcbTheorem[auto counter,number within=section]{thm}{\buhtheoremname}{%
-    buh/base,
+    buh/callout=buh-theoremcolor,
     label type=thm,
-    borderline west={2.5pt}{0pt}{buh-theoremcolor},
 }{thm}
 
 % =====Definition Environment=====
 \NewTcbTheorem[auto counter,number within=section]{definition}{\buhdefinitionname}{%
-    buh/base,
+    buh/callout=buh-definitioncolor,
     label type=def,
-    borderline west={2.5pt}{0pt}{buh-definitioncolor},
 }{def}
 
 % =====Lemma Environment=====
 \NewTcbTheorem[auto counter,number within=section]{lemma}{\buhlemmaname}{%
-    buh/base,
+    buh/callout=buh-lemmacolor,
     label type=lemma,
-    borderline west={2.5pt}{0pt}{buh-lemmacolor},
 }{lemma}
 
 % =====Example Environment=====
 \NewTcbTheorem[auto counter,number within=section]{ex}{\buhexamplename}{%
-    buh/base,
+    buh/callout=buh-examplecolor,
     label type=ex,
-    borderline west={2.5pt}{0pt}{buh-examplecolor},
 }{ex}
 
 % =====Remark Environment=====
 \NewTcbTheorem[auto counter,number within=section]{remark}{\buhremarkname}{%
-    buh/base,
+    buh/callout=buh-remarkcolor,
+    coltitle=buh-remarkcolor!45!black,
     label type=remark,
-    borderline west={2.5pt}{0pt}{buh-remarkcolor},
 }{remark}
 
 % =====Note Environment(no reference to note)=====
 \newtcolorbox{note}{%
-    buh/base,
+    buh/callout=buh-notecolor,
     title=\buhnotename,
-    borderline west={2.5pt}{0pt}{buh-notecolor}
 }
 
 % ====Code(minted) Environment=====
 \NewTCBListing{code}{ O{} m }{%
     listing engine=minted,
     minted language=#2,
-    minted style=xcode,
+    minted style=lovelace,
     minted options={breaklines,fontsize=\small},
     enhanced jigsaw,
     breakable,
-    arc=0mm,
-    boxrule=0.6pt,
-    colback=buh-backgroundcolor!10,
+    arc=1.5pt,
+    boxrule=0.55pt,
+    left=8pt,
+    right=8pt,
+    top=3pt,
+    bottom=3pt,
+    before skip=10pt,
+    after skip=10pt,
+    colback=black!4,
     colframe=buh-grey1,
     listing only,
     #1
 }
+
+% =====Special Token & XML Environment=====
+\ExplSyntaxOn
+\NewDocumentCommand{\specialtoken}{m}{
+    \tcbox[
+        on~line,
+        boxsep=1.2pt,
+        left=2.5pt,
+        right=2.5pt,
+        top=0.8pt,
+        bottom=0.8pt,
+        arc=2pt,
+        boxrule=0.45pt,
+        colback=black!4,
+        colframe=buh-grey1,
+        colupper=buh-text,
+    ]{%
+        \small\texttt{%
+            \textless\textbar
+            \tl_to_str:n { #1 }
+            \textbar\textgreater
+        }%
+    }%
+}
+
+\tl_new:N \l__buh_xml_tag_name_tl
+\bool_new:N \l__buh_xml_inline_bool
+\keys_define:nn { buh/xml }
+{
+    inline .bool_set:N = \l__buh_xml_inline_bool,
+}
+
+\NewDocumentEnvironment{xml}{ O{} m }
+{
+    \bool_set_false:N \l__buh_xml_inline_bool
+    \keys_set:nn { buh/xml } { #1 }
+    \tl_set:Nn \l__buh_xml_tag_name_tl { #2 }
+
+    \bool_if:NF \l__buh_xml_inline_bool
+    {
+        \par\smallskip
+        \setlength{\parindent}{0pt}
+        \noindent
+    }
+    \textcolor{buh-info!75!black}{\texttt{\textless\tl_to_str:V \l__buh_xml_tag_name_tl\textgreater}}
+    \bool_if:NF \l__buh_xml_inline_bool
+    {
+        \par\nopagebreak
+        \addtolength{\leftskip}{1.25em}
+        \noindent
+    }
+    \ignorespaces
+}
+{
+    \bool_if:NTF \l__buh_xml_inline_bool
+    { \unskip }
+    {
+        \par\nopagebreak
+        \addtolength{\leftskip}{-1.25em}
+        \noindent
+    }
+    \textcolor{buh-info!75!black}{\texttt{\textless/\tl_to_str:V \l__buh_xml_tag_name_tl\textgreater}}
+    \bool_if:NF \l__buh_xml_inline_bool { \par\smallskip\ignorespacesafterend }
+}
+\ExplSyntaxOff
 
 % =====Custom Title Block=====
 \ExplSyntaxOn
@@ -328,36 +468,40 @@
     }
     \thispagestyle{buh-titleblock} % title block只顯示頁碼，不顯示header
     \begin{center}
+        \setlength{\parskip}{0pt}
         \tl_if_blank:VF \g__buh_title_logo_tl
         {
             \makebox[0pt][l]{
-                \raisebox{\dim_eval:n { 3mm + 1.2pt }}[0pt][0pt]{
+                \raisebox{\dim_eval:n { 3mm + 1.0pt }}[0pt][0pt]{
                     \includegraphics[width=30mm,height=12mm,keepaspectratio]
                     {\tl_use:N \g__buh_title_logo_tl}
                 }
             }%
         }
-        {\color{black}\rule{\textwidth}{1.2pt}\par}
-        \vspace{0.5em}
+        {\color{buh-text}\rule{\textwidth}{1.0pt}}\par\nointerlineskip
+        \vspace{0.85em}
         \tl_if_blank:VF \g__buh_title_tl
         {
-            {\Large\textsf{\textbf{\color{black} \tl_use:N \g__buh_title_tl}}\par}
+            \nointerlineskip
+            {\Large\textsf{\textbf{\color{buh-text} \tl_use:N \g__buh_title_tl}}\par}
         }
         \tl_if_blank:VF \g__buh_subtitle_tl
         {
-            \vspace{0.25em}
-            {\normalsize\textsf{\color{buh-grey1} \tl_use:N \g__buh_subtitle_tl}\par}
+            \vspace{0.3em}
+            {\normalsize\textsf{\color{buh-grey1!50!buh-text} \tl_use:N \g__buh_subtitle_tl}\par}
         }
         \seq_if_empty:NF \l__buh_title_meta_seq
         {
-            \vspace{0.55em}
+            \vspace{0.5em}
             {
-                \small\textsf{\color{black}
-                    \seq_use:Nn \l__buh_title_meta_seq { \quad\textbar\quad }
+                \small\textsf{\color{buh-text!90}
+                    \seq_use:Nn \l__buh_title_meta_seq { \quad\textcolor{buh-grey1}{\textbar}\quad }
                 }\par
             }
         }
-        {\color{black}\rule{\textwidth}{1.2pt}\par}
+        \vspace{0.8em}\nointerlineskip
+        {\color{buh-grey1}\rule{\textwidth}{0.55pt}}\par
     \end{center}
+    \vspace{0.25em}
 }
 \ExplSyntaxOff

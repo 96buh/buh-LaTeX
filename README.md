@@ -1,6 +1,6 @@
 # buh-latex
 
-LuaLaTeX 筆記、作業與短報告模板。預設使用 A4、12pt；西文與數學採 Libertinus，中文採內附繁體標楷體，程式碼使用 JetBrains Mono。
+LuaLaTeX 筆記、作業與短報告模板。預設使用 A4、12pt；西文與數學採 Libertinus，中文預設採思源宋／黑體（可切換為思源黑體或內附繁體標楷體），程式碼使用 JetBrains Mono。
 
 ## 安裝與編譯
 
@@ -14,7 +14,7 @@ PDF 會輸出到 `temp/main.pdf`；`latexmk` 會在需要時自動執行 Biber�
 
 ## 文件設定
 
-在 `main.tex` 編輯文件。語言選項可用 `lang=en` 或 `lang=zh-TW`；繁體中文選項會切換模板提供的圖表、目錄與定理類名稱。
+在 `main.tex` 編輯文件。語言選項可用 `lang=en` 或 `lang=zh-TW`；繁體中文選項會切換模板提供的圖表、目錄與定理類名稱。中文字體預設使用思源宋／黑體（`cjkfont=noto`），也可改用思源黑體（`cjkfont=noto-sans`）或內附標楷體（`cjkfont=biaukai`）。
 
 ```latex
 \title{課程筆記}

@@ -1,6 +1,6 @@
 %! TeX program = lualatex
 \documentclass[12pt]{article}
-\usepackage[lang=en]{buh} % lang=en, zh-TW
+\usepackage[lang=en]{buh} % lang=en, zh-TW; cjkfont=noto, noto-sans, biaukai
 
 \title{Buh Template Showcase}
 \subtitle{Notes, examples, and results}
@@ -35,6 +35,27 @@ Using \zcref{def:error}, the mean squared error is
 \zcref{fig:comparison} illustrates two predictions; compare
 \zcref{fig:baseline,fig:improved} and the values in \zcref{tab:results}.
 
+\subsection{Paragraph Rhythm and Structure}
+Serif prose handles multi-sentence explanations comfortably, while sans-serif
+headings, captions, and box labels separate document structure from running
+text. Keeping the first paragraph flush left after a heading maintains a clean
+entry into each section.
+
+Subsequent paragraphs use a standard first-line indent paired with a subtle
+vertical gap so adjacent paragraphs stay easy to scan on screen and in print.
+This balance works well when prose alternates with equations, figures, and
+callout boxes.
+
+\paragraph{Key design notes}
+Inline headings like \texttt{\textbackslash paragraph} stay compact for brief
+observations, and lists remain tight:
+\begin{description}
+    \item[Typography] Libertinus Serif for prose, Libertinus Sans for structural labels,
+        and JetBrains Mono for code.
+    \item[Cross-references] \texttt{\textbackslash zcref} formats singular, plural, and
+        range references automatically.
+\end{description}
+
 \begin{figure}[ht]
     \centering
     \begin{subfigure}{0.42\linewidth}
@@ -64,18 +85,34 @@ Using \zcref{def:error}, the mean squared error is
     \label{tab:results}
     \begin{tabular}{@{}lcc@{}}
         \toprule
-        Metric & Baseline & Improved \\
+        Metric             & Baseline & Improved      \\
         \midrule
-        Mean squared error & 0.12 & \textbf{0.04} \\
+        Mean squared error & 0.12     & \textbf{0.04} \\
         \bottomrule
     \end{tabular}
 \end{table}
 
 \begin{code}{python}
-loss = sum(e ** 2 for e in errors) / len(errors)
+def mean_squared_error(errors: list[float]) -> float:
+    """Compute MSE from residual list."""
+    return sum(e ** 2 for e in errors) / len(errors)
 \end{code}
 
+\begin{thm}{Optimality of the mean}{mean}
+    For any real observations $\{y_i\}_{i=1}^n$, the minimizer of $\sum_{i=1}^n (y_i - c)^2$ is $c = \bar{y}$.
+\end{thm}
+
+\begin{note}
+    Special tokens like \specialtoken{im_start} and \specialtoken{im_end} keep JetBrains Mono ligatures, while structured tags use the \texttt{xml} environment:
+    \begin{xml}{response}
+        Model reasoning inside
+        \begin{xml}[inline]{think}
+            concise steps
+        \end{xml}
+        before the final output.
+    \end{xml}
+\end{note}
+
 For a narrative citation, use \textcite{resnet}; for a parenthetical citation,
-use \parencite{resnet}.
-\printbibliography
+use \parencite{resnet}. \printbibliography
 \end{document}
